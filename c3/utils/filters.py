@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-
+# 边缘描边函数
 def strokeEdges(src, dst, blurKsize=7, edgeKsize=5):
     if blurKsize >= 3:
         blurredSrc = cv2.medianBlur(src, blurKsize)
@@ -16,7 +16,7 @@ def strokeEdges(src, dst, blurKsize=7, edgeKsize=5):
         channel[:] = channel * normalizedInverseAlpha
     cv2.merge(channels, dst)
 
-# 一般卷积滤波器
+# 卷积滤波器
 class VConvolutionFilter(object):
     def __init__(self, kernel):
         self._kernel = kernel
@@ -27,7 +27,43 @@ class VConvolutionFilter(object):
 # 锐化滤波器
 class SharpenFilter(VConvolutionFilter):
     def __init__(self):
+        # 锐化卷积核
+        # 和为 1
         kernel = np.array([[-1, -1, -1],
                            [-1,  9, -1],
                            [-1, -1, -1]])
-        super().__init__(kernel)
+        VConvolutionFilter.__init__(self, kernel)
+
+# 边缘滤波器
+class FindEdgesFilter(VConvolutionFilter):
+    def __init__(self):
+        # 边缘检测卷积核
+        # 和为 0
+        kernel = np.array([[-1, -1, -1],
+                           [-1,  8, -1],
+                           [-1, -1, -1]])
+        VConvolutionFilter.__init__(self, kernel)
+
+# 模糊滤波器
+class BlurFilter(VConvolutionFilter):
+    def __init__(self):
+        # 均值卷积核
+        # 和为 1
+        kernel = np.array([
+            [0.04, 0.04, 0.04, 0.04, 0.04],
+            [0.04, 0.04, 0.04, 0.04, 0.04],
+            [0.04, 0.04, 0.04, 0.04, 0.04],
+            [0.04, 0.04, 0.04, 0.04, 0.04],
+            [0.04, 0.04, 0.04, 0.04, 0.04],
+            [0.04, 0.04, 0.04, 0.04, 0.04],
+        ])
+        VConvolutionFilter.__init__(self, kernel)
+
+# 不对称核滤波器
+class EmbossFilter(VConvolutionFilter):
+    def __init__(self):
+        # 浮雕卷积核
+        kernel = np.array([[-2, -1, 0],
+                           [-1,  1, 1],
+                           [ 0,  1, 2]])
+        VConvolutionFilter.__init__(self, kernel)
